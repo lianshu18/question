@@ -1,0 +1,49 @@
+version: "3.8"
+
+networks:
+  public_net:
+    driver: bridge
+  private_net:
+    driver: bridge
+    internal: true # 保持内网隔离，防止执行环境反弹Shell
+
+services:
+  frontend:
+    # 替换为 Docker Hub 镜像地址
+    image: lianshu18/ctf-frontend:latest
+    container_name: ctf_frontend
+    ports:
+      - "8080:3000"
+    networks:
+      - public_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+
+  internal:
+    # 替换为 Docker Hub 镜像地址
+    image: lianshu18/ctf-internal:latest
+    container_name: ctf_internal
+    networks:
+      - public_net
+      - private_net
+    environment:
+      - EXECUTION_API_KEY=ctf_secret_keyfdgehgdfhgfjhjhhfgj
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+
+  execution:
+    # 替换为 Docker Hub 镜像地址
+    image: lianshu18/ctf-execution:latest
+    container_name: ctf_execution
+    ports:
+      - "5000:5000"
+    networks:
+      - private_net
+      - public_net # 同时加入两个网络，确保端口映射在 WSL2/Docker Desktop 下正常工作
+    environment:
+      - EXECUTION_API_KEY=ctf_secret_keyfdgehgdfhgfjhjhhfgj
+    restart: unless-stopped
